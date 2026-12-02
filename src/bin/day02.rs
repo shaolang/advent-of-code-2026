@@ -7,19 +7,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn calculate_distance(program: &str) -> usize {
-    let mut total_distance = 0usize;
-    const PATTERN: &str = "roygbv";
-    let mut waypoints = format!("{PATTERN}{PATTERN}").split_at(1).1.to_string();
+    let mut waypoints = Waypoints::default();
 
-    for c in program.chars() {
-        let wps = waypoints.clone();
-        let Some((xs, wps)) = wps.split_once(c) else {
-            break;
-        };
-        waypoints = format!("{wps}{PATTERN}");
-        total_distance += xs.len() + 1;
-    }
-    total_distance
+    program
+        .chars()
+        .fold(0usize, |acc, c| acc + waypoints.by_ref().take_while(|v| *v != c).count() + 1)
 }
 
 fn rearrange(program: &str) -> String {
@@ -30,6 +22,22 @@ fn rearrange(program: &str) -> String {
         .join("")
 }
 
+#[derive(Default)]
+struct Waypoints {
+    curr: usize,
+}
+
+impl Iterator for Waypoints {
+    type Item = char;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        const PATTERN: &str = "roygbv";
+        self.curr = if self.curr == 5 { 0 } else { self.curr + 1 };
+
+        PATTERN.chars().nth(self.curr)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,6 +45,9 @@ mod tests {
 
     #[rstest]
     #[case("obbvb", 16)]
+    #[case("roygbv", 11)]
+    #[case("vbgyor", 30)]
+    #[case("vvvvvv", 35)]
     fn test_calculate_distance(#[case] program: &str, #[case] expected: usize) {
         assert_eq!(calculate_distance(program), expected);
     }
