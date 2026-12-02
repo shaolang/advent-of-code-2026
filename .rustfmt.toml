@@ -1,0 +1,5 @@
+chain_width                   = 100
+fn_call_width                 = 90
+fn_params_layout              = 'Compressed'
+single_line_if_else_max_width = 100
+struct_lit_width              = 90
